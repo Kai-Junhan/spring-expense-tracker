@@ -1,0 +1,9 @@
+.gradle/
+build/
+data/
+*.mv.db
+*.trace.db
+.idea/
+.vscode/
+*.iml
+verification/

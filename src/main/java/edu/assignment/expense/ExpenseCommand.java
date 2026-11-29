@@ -1,0 +1,137 @@
+package edu.assignment.expense;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.Map;
+import java.util.concurrent.Callable;
+
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.Parameters;
+import picocli.CommandLine.ParentCommand;
+import picocli.CommandLine.Spec;
+import picocli.CommandLine.Model.CommandSpec;
+
+@Command(name = "expense", mixinStandardHelpOptions = true, version = "expense 1.0.0",
+        description = "Personal expense tracker (single currency: CNY).",
+        subcommands = {ExpenseCommand.Add.class, ExpenseCommand.Update.class,
+                ExpenseCommand.Delete.class, ExpenseCommand.ListExpenses.class, ExpenseCommand.Summary.class})
+public final class ExpenseCommand implements Runnable {
+    private final ExpenseService service;
+    @Spec
+    private CommandSpec spec;
+
+    public ExpenseCommand(ExpenseService service) {
+        this.service = service;
+    }
+
+    public static CommandLine create(ExpenseService service) {
+        CommandLine line = new CommandLine(new ExpenseCommand(service));
+        line.registerConverter(YearMonth.class, YearMonth::parse);
+        line.registerConverter(LocalDate.class, LocalDate::parse);
+        line.setExecutionExceptionHandler((exception, command, parseResult) -> {
+            command.getErr().println("Error: " + exception.getMessage());
+            if (Boolean.getBoolean("expense.debug")) {
+                exception.printStackTrace(command.getErr());
+            }
+            return exception instanceof IllegalArgumentException ? 2 : 1;
+        });
+        return line;
+    }
+
+    @Override
+    public void run() {
+        spec.commandLine().usage(spec.commandLine().getOut());
+    }
+
+    static abstract class Mutation implements Callable<Integer> {
+        @ParentCommand
+        protected ExpenseCommand parent;
+        @Option(names = "--date", required = true, description = "Date: YYYY-MM-DD")
+        protected LocalDate date;
+        @Option(names = "--category", required = true)
+        protected String category;
+        @Option(names = "--amount", required = true)
+        protected BigDecimal amount;
+        @Option(names = "--note", defaultValue = "")
+        protected String note;
+    }
+
+    @Command(name = "add", mixinStandardHelpOptions = true, description = "Add an expense.")
+    static final class Add extends Mutation {
+        @Override
+        public Integer call() {
+            Expense expense = parent.service.add(date, category, amount, note);
+            parent.spec.commandLine().getOut().println("Added expense #" + expense.id());
+            return 0;
+        }
+    }
+
+    @Command(name = "update", mixinStandardHelpOptions = true, description = "Replace all fields of an expense.")
+    static final class Update extends Mutation {
+        @Parameters(index = "0", description = "Expense ID")
+        private long id;
+        @Override
+        public Integer call() {
+            parent.service.update(id, date, category, amount, note);
+            parent.spec.commandLine().getOut().println("Updated expense #" + id);
+            return 0;
+        }
+    }
+
+    @Command(name = "delete", mixinStandardHelpOptions = true, description = "Delete an expense by ID.")
+    static final class Delete implements Callable<Integer> {
+        @ParentCommand
+        private ExpenseCommand parent;
+        @Parameters(index = "0")
+        private long id;
+        @Override
+        public Integer call() {
+            parent.service.delete(id);
+            parent.spec.commandLine().getOut().println("Deleted expense #" + id);
+            return 0;
+        }
+    }
+
+    @Command(name = "list", mixinStandardHelpOptions = true, description = "List expenses in date and ID order.")
+    static final class ListExpenses implements Callable<Integer> {
+        @ParentCommand
+        private ExpenseCommand parent;
+        @Option(names = "--month", description = "Month: YYYY-MM")
+        private YearMonth month;
+        @Option(names = "--category")
+        private String category;
+        @Override
+        public Integer call() {
+            var out = parent.spec.commandLine().getOut();
+            out.println("ID\tDATE\tCATEGORY\tAMOUNT (CNY)\tNOTE");
+            for (Expense expense : parent.service.list(month, category)) {
+                out.printf("%d\t%s\t%s\t%s\t%s%n", expense.id(), expense.date(),
+                        expense.category(), expense.amount().toPlainString(), expense.note());
+            }
+            return 0;
+        }
+    }
+
+    @Command(name = "summary", mixinStandardHelpOptions = true, description = "Show monthly category and daily totals.")
+    static final class Summary implements Callable<Integer> {
+        @ParentCommand
+        private ExpenseCommand parent;
+        @Option(names = "--month", required = true)
+        private YearMonth month;
+        @Override
+        public Integer call() {
+            ExpenseService.Summary summary = parent.service.summarize(month);
+            var out = parent.spec.commandLine().getOut();
+            out.printf("MONTH %s | COUNT %d | TOTAL %s CNY%n", month, summary.count(), summary.total());
+            out.println("BY CATEGORY");
+            summary.byCategory().entrySet().stream().sorted(Map.Entry.comparingByKey())
+                    .forEach(entry -> out.println(entry.getKey() + "\t" + entry.getValue()));
+            out.println("BY DATE");
+            summary.byDate().forEach((date, total) -> out.println(date + "\t" + total));
+            return 0;
+        }
+    }
+}
