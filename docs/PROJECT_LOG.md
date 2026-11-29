@@ -7,3 +7,5 @@
 - Decisions: Java 17 target, Spring Boot application context, picocli commands, H2 file persistence, decimal money, Gradle Wrapper, JUnit, JaCoCo and Checkstyle.
 - Development uses AI assistance. No previous weeks, meetings, reviews or remote PRs have been fabricated. Student must review the code and be able to explain it in the live demonstration.
 - Remote repository and four PRs remain outstanding until actually created and verified.
+
+- Results: workspace Wrapper build exit 0; 34/34 tests; 92.77% line and 96.30% branch coverage; Checkstyle 0; 19/19 packaged CLI scenarios. Windows encoding issue resolved with Gradle JVM file.encoding=COMPAT. Local clean-clone check also passed.

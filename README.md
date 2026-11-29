@@ -20,6 +20,8 @@ Linux/macOS：
 java -jar build/libs/expense-tracker-1.0.0.jar --help
 ```
 
+Windows 下 `gradle.properties` 的 `file.encoding=COMPAT` 用于让 Gradle 参数文件与系统原生编码一致，避免中文路径下测试类加载失败；源码仍明确按 UTF-8 编译。
+
 `build` 自动执行 JUnit 测试、Checkstyle、JaCoCo 报告与 80% 行覆盖率门禁。首次运行 Wrapper 会校验 Gradle 发行包的 SHA256。Gradle 依赖锁文件应提交；依赖更新必须明确执行 `./gradlew build --write-locks` 并审查锁文件差异。
 
 ## 使用示例
@@ -84,6 +86,6 @@ Checkstyle 是可重复执行的静态分析；当前规则覆盖未使用/通�
 - Gradle 用户手册：https://docs.gradle.org/9.2.1/userguide/userguide.html
 - picocli 手册：https://picocli.info/
 - H2 文档：https://h2database.com/html/main.html
-- JUnit 5 用户手册：https://docs.junit.org/5.13.4/user-guide/
+- JUnit 6 用户手册：https://docs.junit.org/6.0.1/user-guide/
 - JaCoCo 文档：https://www.jacoco.org/jacoco/trunk/doc/
 - Checkstyle 文档：https://checkstyle.org/

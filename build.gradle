@@ -16,9 +16,9 @@ dependencies {
     implementation platform('org.springframework.boot:spring-boot-dependencies:4.0.0')
     implementation 'org.springframework.boot:spring-boot-starter:4.0.0'
     implementation 'info.picocli:picocli:4.7.7'
-    implementation 'com.h2database:h2:2.3.232'
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
+    implementation 'com.h2database:h2:2.4.240'
+    testImplementation 'org.junit.jupiter:junit-jupiter:6.0.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.0.1'
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 test {
@@ -47,8 +47,3 @@ check.dependsOn jacocoTestCoverageVerification
 tasks.named('jar') { enabled = false }
 tasks.named('bootJar') { archiveFileName = 'expense-tracker-1.0.0.jar' }
 dependencyLocking { lockAllConfigurations() }
-
-// Optional ASCII build directory for Windows Java argument-file encoding issues.
-if (providers.gradleProperty('buildDirectory').isPresent()) {
-    layout.buildDirectory = file(providers.gradleProperty('buildDirectory').get())
-}
