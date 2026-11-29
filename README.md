@@ -57,7 +57,7 @@ java -Dexpense.data-dir=/absolute/path/expense-data -jar build/libs/expense-trac
 
 月度统计中 HashMap 按分类累加金额，平均插入/查询 O(1)；TreeMap 按 LocalDate 累加每日金额，插入 O(log d)，输出天然按日期排序。HashMap 在展示前另按分类名排序，确保输出稳定。金额全程使用 BigDecimal。
 
-取舍：为小规模个人 CLI 优先采用易验证的全量读取，再在 service 过滤；记录量增长时应改为 SQL 查询条件与索引。H2 文件模式适合本地单用户，不支持多个独立 CLI 进程同时写入；数据库被占用时返回失败，不宣称多用户并发服务。JAR 启动需要 Spring 上下文，启动开销高于纯 Java CLI，这是遵循本次 Spring 要求的取舍。
+取舍：为小规模个人 CLI 优先采用易验证的全量读取，再在 service 过滤；记录量增长时应改为 SQL 查询条件与索引。H2 文件模式适合本地单用户，不支持多个独立 CLI 进程同时写入；数据库被占用时返回失败，不宣称多用户并发服务。JAR 启动需要 Spring 上下文，启动开销高于纯 Java CLI，此设计以统一组件管理和可测试性为优先。
 
 ## 测试和分析
 

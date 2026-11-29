@@ -67,6 +67,6 @@ def footer(canvas, doc):
     canvas.drawRightString(A4[0]-46, 28, str(doc.page))
     canvas.restoreState()
 doc = SimpleDocTemplate(str(target), pagesize=A4, rightMargin=46, leftMargin=46, topMargin=44, bottomMargin=48,
-                        title="Spring Expense Tracker Individual Assignment Report", author="Student details pending")
+                        title="Spring Expense Tracker Individual Assignment Report", author="开俊涵 202583930010 软件工程01班")
 doc.build(story, onFirstPage=footer, onLaterPages=footer)
 print(target)
