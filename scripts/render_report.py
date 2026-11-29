@@ -8,7 +8,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Preformatted, KeepTogether
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Preformatted, KeepTogether, PageBreak
 import os
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,9 +26,13 @@ styles = {
 code_style = ParagraphStyle("code", parent=body, fontSize=8, leading=12, backColor=colors.HexColor("#F1F5F7"), borderPadding=7)
 story = []
 paragraph = []
+def formatted(text):
+    text = escape(text)
+    return re.sub(r"https://[^\s]+", lambda match: '<link href="' + match.group(0) + '" color="#174C6B">' + match.group(0) + '</link>', text)
+
 def flush():
     if paragraph:
-        text = escape(" ".join(paragraph))
+        text = formatted(" ".join(paragraph))
         text = re.sub(r"`([^`]+)`", r"<font color='#174C6B'>\1</font>", text)
         story.append(Paragraph(text, body))
         paragraph.clear()
@@ -50,12 +54,14 @@ for line in source.read_text(encoding="utf-8").splitlines():
     heading = re.match(r"^(#{1,3}) (.*)$", line)
     if heading:
         flush()
+        if heading.group(2) == "9 仓库与评估版本":
+            story.append(PageBreak())
         story.append(Paragraph(escape(heading.group(2)), styles[len(heading.group(1))]))
     elif not line.strip():
         flush()
     elif line.startswith("- "):
         flush()
-        story.append(Paragraph("- " + escape(line[2:]), body))
+        story.append(Paragraph("- " + formatted(line[2:]), body))
     else:
         paragraph.append(line)
 flush()

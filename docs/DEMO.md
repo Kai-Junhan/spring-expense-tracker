@@ -1,27 +1,23 @@
 # 十分钟演示提纲
 
-## 0 到 1 分钟 项目和架构
+## 0–1 分钟：项目与架构
 
-说明系统采用 Spring Boot 命令行架构，由容器管理业务和持久化组件。指出命令、业务、领域对象、持久化的职责。
+介绍个人记账场景；从 ExpenseCommand 追踪至 ExpenseService 和 JdbcExpenseRepository，说明 Spring Bean 与构造器注入。
 
-## 1 到 3 分钟 构建及工具链
+## 1–3 分钟：现场构建
 
-运行 `./gradlew clean build`（Windows 用 `gradlew.bat`）。提前缓存依赖但现场真正运行。打开测试、JaCoCo 和 Checkstyle 报告，说明覆盖率指标及静态分析的局限。
+从 v1.0.0 检出运行 gradlew.bat clean build（Linux 使用 bash ./gradlew clean build），展示测试、JaCoCo 和 Checkstyle HTML 结果，解释覆盖率门禁与依赖锁定。可提前缓存依赖，现场仍实际执行。
 
-## 3 到 6 分钟 功能
+## 3–6 分钟：功能与持久化
 
-设置一个新的演示数据目录，新增 food 的 0.10 和 0.20，再新增 travel 的 3.00；运行 list 和 summary，解释总数 3、总额 3.30、food 合计 0.30。运行 update 后再次查询。关闭再启动 JAR，证明数据仍在。删除一笔并核对结果。
+新建独立演示数据库目录，使用 JVM 参数 -Dexpense.data-dir 指向该目录。启动 JAR 新增 food 0.10、food 0.20 和 travel 3.00，再添加另一月份记录。新进程运行 summary 验证 0.30 分类合计和跨月隔离，运行 list 的日期范围、categories 和 export。演示 budget 的 WITHIN、AT_LIMIT、OVER 结果。
 
-## 6 到 7 分钟 异常
+修改或删除一项记录后重新查询；输入非法日期、负数及三位小数，展示错误退出码与数据未变。
 
-演示无效日期 2026-02-30、负金额、缺少参数、删除不存在的 ID。PowerShell 用 `$LASTEXITCODE` 展示 2；核对错误操作没有改变数据。
+## 6–8 分钟：设计与测试
 
-## 7 到 9 分钟 数据结构和测试
+解释 HashMap 分类累计和 TreeMap 日期有序输出、BigDecimal 精确计算及 H2 文件重开；展示金额边界、日期交集和预算测试。运行 python scripts/verify_cli.py 可复现打包程序场景。
 
-说明 HashMap 分类汇总和 TreeMap 日期排序的真实用途；解释 BigDecimal 与 0.1 + 0.2；展示持久化重开测试和跨月隔离测试。
+## 8–10 分钟：Git 流程与反思
 
-## 9 到 10 分钟 仓库与反思
-
-只有实际存在后才展示 GitHub PR、CI 和最终 Tag。说明 AI 辅助范围及自己做过的审阅修改。说明全量读取、文件数据库和 Spring 启动开销的取舍。
-
-常见问题：为什么使用 Spring？为什么不用 double？两种数据结构在哪里？如何保证干净克隆可构建？Checkstyle 能发现什么？为什么覆盖率高仍可能有错误？数据库目录改变有什么影响？
+打开 PR #1–#4，展示功能差异、合并记录及 Java 17 远程检查；展示 v1.0.0 Release 与附件。说明全量读取、Spring 启动开销和单用户文件数据库的局限，回答工具选择及异常处理问题。

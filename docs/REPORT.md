@@ -10,103 +10,108 @@ Software Development Tools 2026–2027 Individual Assignment
 
 报告日期：2026 年 11 月 29 日
 
-## 1 项目概述与设计目标
+## 1 项目概述
 
-本项目基于 Java 与 Spring Boot 开发个人记账管理系统，提供支出记录维护、分类查询和月度统计功能。系统采用分层架构，由 Spring 容器管理业务服务与持久化组件，通过构造器注入实现依赖装配，以明确各层职责并提高可测试性。
+本项目基于 Java 与 Spring Boot 实现个人支出记账命令行应用，支持记录维护、组合查询、月度统计、分类汇总、CSV 导出与预算比较。数据持久化于本地 H2 文件数据库，适用于单用户、单币种 CNY 的记账场景。
 
-应用以命令行运行，数据保存在本地文件数据库。项目重点是可复现构建、参数及业务校验、自动化测试、静态分析和清晰的工具链证据。系统面向单用户的 CNY 支出管理场景，重点保证金额计算准确、数据持久可靠以及命令行操作清晰。
+项目采用分层设计，通过 Spring 容器管理业务服务和持久化组件，并以构造器注入装配依赖。交付内容涵盖源码、可复现构建配置、测试与静态分析、版本管理记录、技术报告及可执行程序。
 
-## 2 实现功能与验收范围
+## 2 功能与输入约束
 
-- add 新增：日期、分类和金额必填，备注可选；返回数据库生成的唯一 ID。
-- list 查询：按日期和 ID 排序，可按月份、分类筛选；无数据时仍输出表头。
-- update 修改：按 ID 完整替换字段，必填日期、分类和金额，未传备注时清空备注。
-- delete 删除：只删除指定 ID；ID 不存在时返回明确错误。
-- summary 月度统计：显示记录数、总额、分类总额和按日期排序的每日总额；空月份总额为 0.00。
-- help 和 version：主命令、子命令帮助及应用版本。
+- add：新增日期、分类、金额及可选备注，返回数据库生成的唯一 ID。
+- update：按 ID 完整替换记录；未提供备注时清空原备注。
+- delete：按 ID 删除记录，目标不存在时返回明确错误。
+- list：按日期和 ID 排序，支持月份、分类、包含边界的起止日期组合筛选。
+- summary：按月输出记录数、总支出、分类总额与每日总额。
+- export：按查询条件输出 CSV，处理逗号、双引号及电子表格公式前缀。
+- categories：按名称顺序输出分类、记录数与累计金额，可限定月份。
+- budget：以当月支出比较给定预算，输出预算、支出、余额和 WITHIN、AT_LIMIT、OVER 状态。
+- help、version：提供主命令和子命令帮助以及应用版本。
 
-输入日期采用 ISO YYYY-MM-DD，月份采用 YYYY-MM。金额使用 BigDecimal，范围 0.01 到 9999999999.99，拒绝需要四舍五入才能变成两位小数的金额。分类去首尾空格、统一小写，限制为 1 到 40 个可打印字符；备注最多 200 个字符；控制字符不允许进入分类和备注，防止破坏终端表格。
+日期格式为 YYYY-MM-DD，月份格式为 YYYY-MM。金额使用 BigDecimal，范围为 0.01 至 9999999999.99，精度最多两位小数，不进行隐式四舍五入。分类去除首尾空格并统一小写，长度为 1 至 40 个可打印字符；备注不超过 200 个字符，均拒绝控制字符。
 
-退出码约定：成功为 0；存储或启动故障为 1；参数解析、业务校验和不存在的 ID 为 2。失败不会被输出为成功。SQL 使用参数绑定，单条写操作由数据库原子提交，连接和结果集使用 try-with-resources 关闭。
+起始日期晚于结束日期时拒绝查询。各筛选条件取交集，单独省略日期边界表示不限制该端。预算只参与本次计算，不保存为持久设置；超支是正常计算结果。CSV 面向电子表格查看，对以 =、+、-、@ 开头的文本增加单引号前缀，不提供无损回导。
 
-## 3 架构和 Spring 的作用
+退出码为：0 表示成功，1 表示存储或启动故障，2 表示参数或业务校验失败。非法输入不改变已有记录，存储异常不会被报告为成功。
 
-ExpenseApplication 启动无 Web 的 Spring Boot 上下文，通过 Bean 方法创建 ExpenseRepository 和 ExpenseService，并用构造注入将两者连接。完成命令后关闭上下文。Spring 统一管理组件生命周期及依赖关系。
+## 3 架构与持久化
 
-ExpenseCommand 使用 picocli 定义子命令、必填参数、类型转换和帮助信息，将操作交给业务服务。ExpenseService 负责 ID 规则、条件过滤、分类及每日统计。Expense 是不可变 record，在构造时保证数据有效。JdbcExpenseRepository 负责 H2 表结构初始化、参数化 SQL、生成 ID 及读写异常转换。接口将业务逻辑与具体存储实现分离，测试能够替换发生故障的存储。
+ExpenseApplication 创建无 Web 的 Spring Boot 上下文，注册仓库和服务 Bean；完成命令后关闭上下文。ExpenseCommand 使用 picocli 定义命令、参数、类型转换与错误处理，将业务操作交给 ExpenseService。
 
-默认数据库位于当前工作目录的 data/expenses.mv.db，可通过环境变量 EXPENSE_DATA_DIR 或 JVM 属性 expense.data-dir 指定固定路径。数据库目录禁止分号，避免将路径内容解释为 H2 连接选项。项目不把数据库文件和构建产物提交入源码仓库。
+ExpenseService 实现组合筛选、统计和预算比较。Expense 为不可变 record，在构造时校验数据。JdbcExpenseRepository 实现仓库接口，负责建表、参数化 SQL、生成主键及异常转换；连接和结果集通过 try-with-resources 关闭。接口将业务规则与具体存储分离，便于故障测试和后续替换。
 
-## 4 数据结构及算法选择
+默认数据库路径为 data/expenses.mv.db，可通过 EXPENSE_DATA_DIR 或 JVM 属性 expense.data-dir 指定。目录禁止分号以防止路径被解释为 H2 连接选项。数据库文件、构建产物及本地验证数据通过 .gitignore 排除。
 
-HashMap 按分类名累计 BigDecimal 金额，用于月度分类统计。对 n 条当月记录，哈希累加平均为 O(n)，分类条目空间为 O(c)。输出前按分类名称排序，避免哈希遍历顺序影响结果稳定性。
+## 4 数据结构与算法
 
-TreeMap 以 LocalDate 为键，累计同一天支出。插入每条记录为 O(log d)，每日结果天然按日期递增输出，能够直接支持演示中的时间顺序检查。空间为 O(d)。两种结构分别支持分类聚合与日期有序统计。
+HashMap 用于月度分类金额聚合，平均每条记录累加为 O(1)，n 条记录的聚合为 O(n)，空间为 O(c)，c 为分类数；输出前按分类名排序以稳定结果。
 
-金额使用 BigDecimal 及明确的两位小数尺度，避免二进制浮点数表示 0.1 和 0.2 的误差。实际测试使用 food 的 0.10 与 0.20，验证分类总额恰好为 0.30。
+TreeMap 以 LocalDate 为键累计每日支出，保证日期自然有序，聚合复杂度为 O(n log d)，空间为 O(d)，d 为不同日期数。分类汇总也使用 TreeMap，以分类名维护可重复的输出顺序，聚合复杂度为 O(n log c)。返回的统计集合不可修改，避免调用方破坏计算结果。
 
-目前先读取全部记录再筛选月份和分类，代码容易解释、易测试，但读取复杂度随总记录数增长。数据规模增大时，应把过滤移到 SQL 并建立日期和分类索引。H2 文件模式适用于本项目的本地单用户场景。
+BigDecimal 保证金额的十进制精确计算，0.10 与 0.20 的统计结果为 0.30。预算差额采用精确减法，分别验证小于、等于及超过预算三种边界。
 
-## 5 构建与工具链决策
+目前查询先读取全部记录再执行筛选，读取成本随总记录数增长。更大规模场景可将过滤下推至 SQL，并针对日期和分类建立索引。文件数据库和全量读取符合本次个人应用的规模。
 
-项目以 Java 17 为编译目标；本次实测运行环境为 Oracle JDK 21.0.8。使用 Spring Boot 4.0.0、Gradle Wrapper 9.2.1、picocli 4.7.7。实际依赖由 Spring BOM 与 gradle.lockfile 固定，包含 H2 2.4.240 与 JUnit 6.0.1。JaCoCo 0.8.14 生成覆盖率，Checkstyle 10.21.4 执行静态规则检查。
+## 5 构建与工具链
 
-Wrapper 脚本与 JAR 均随源码保存，Gradle 发行包 SHA256 固定到 wrapper.properties。依赖锁文件固定解析后的传递依赖。build 任务运行测试与静态分析，并要求全项目行覆盖率至少 80%。覆盖率报告由测试完成后生成，可查看 HTML 和 XML。
+Java 编译目标为 17，采用 Spring Boot 4.0.0、Gradle Wrapper 9.2.1、picocli 4.7.7、H2 2.4.240、JUnit 6.0.1、JaCoCo 0.8.14 和 Checkstyle 10.21.4。依赖通过 BOM 与 gradle.lockfile 固定；Wrapper 脚本、JAR 及发行包 SHA256 校验配置随源码提交。
 
-静态规则覆盖未使用或通配符导入、空语句、equals/hashCode、必要大括号、非法异常捕获等。本项目没有使用 suppression；Checkstyle 不等同于完整缺陷分析，不能证明无逻辑错误。
+build 同时执行测试、静态分析及至少 80% 行覆盖率门禁，测试完成后生成覆盖率报告。Checkstyle 规则检查未使用或通配符导入、空语句、必要大括号、异常捕获等，无规则抑制配置。
 
-Windows PowerShell 的构建和运行命令：
+Windows 使用 gradlew.bat clean build，Linux 使用 bash ./gradlew clean build。可执行程序由 java -jar build/libs/expense-tracker-1.0.0.jar 启动。Windows 中文路径下使用 Gradle JVM 参数 file.encoding=COMPAT，同时明确 Java 源码为 UTF-8，解决参数文件编码不一致引起的类加载失败。
 
-```powershell
-.\gradlew.bat clean build
-java -jar build/libs/expense-tracker-1.0.0.jar --help
-```
+## 6 实测结果
 
-Linux 或 macOS 用 ./gradlew clean build。GitHub Actions 配置已经编写为 push 和 PR 自动执行构建，并上传报告及 JAR；尚未取得远程运行结果，当前不能声称 GitHub CI 已通过。
+本地环境为 Windows、Oracle JDK 21.0.8；GitHub Actions 从远程检出后，在 Ubuntu 与 Temurin Java 17 上执行相同构建，并对打包 JAR 进行独立进程验证。
 
-## 6 自动化测试与实际结果
+JUnit 共 51 项测试，失败 0、错误 0、跳过 0。测试覆盖领域约束、数据库重开、命令解析、错误路径、组合筛选、CSV 转义、分类汇总和预算边界。JaCoCo 行覆盖率为 209/221（94.57%），分支覆盖率为 85/88（96.59%），Checkstyle 问题数为 0。
 
-在本地仓库的干净克隆上使用 Gradle Wrapper 实际构建，构建返回成功。JUnit 共执行 34 项测试，失败 0、错误 0、跳过 0。测试包括金额边界、中文输入、日期与参数解析、分类归一化、跨月隔离、更新删除、无效写操作不改变数据、存储失败、数据库重开及 Spring Bean 装配。
+对交付 JAR 执行 41 个实际命令场景，每次命令启动独立 JVM，共用隔离数据库。新增、修改和删除后验证月度汇总，非法写操作后核对数据保持不变；补充检查日期边界、分类筛选、CSV 字段及中文转义、空月份与预算状态。
 
-JaCoCo 行覆盖率为 154/166，即 92.77%；分支覆盖率为 52/54，即 96.30%。该覆盖率包含异常和边界测试，但仍不等于所有输入组合均经过测试。尚未覆盖的分支包括难以稳定制造的 JDBC 异常路径和 JVM main 退出入口等。
+关键结果：新增 0.10、0.20、3.00 后，11 月总额为 3.30；修改首笔为 1.10 后为 4.30；删除首笔后为 3.20。预算 3.20 时状态为 AT_LIMIT，预算 5.00 时余额为 1.80，预算 2.00 时余额为 -1.20。12 月支出未计入 11 月统计。
 
-Checkstyle 主代码与测试代码检查均为 0 项问题，80% 行覆盖率质量门禁通过。可检查 build/reports/tests、build/reports/jacoco/test/html 和 build/reports/checkstyle。
+原始命令、标准输出、错误输出、实际及预期退出码保存在 verification/cli-results.json，并记录对应 JAR 的 SHA256。HTML 报告位于 build/reports，发布附件的交付包同时包含上述证据。覆盖率反映本次测试执行范围，不代表所有输入组合均已验证。
 
-对最终打包 JAR 另执行 19 个真实进程场景，每次命令均启动新的 JVM。新增 0.10、0.20、3.00 后，11 月记录数为 3，总额为 3.30，12 月的 99.00 未计入。修改第一笔为 1.10 后，11 月总额变为 4.30；运行无效日期、负数、三位小数、缺失参数及删除不存在 ID 后，总额仍为 4.30；删除第一笔后，总额为 3.20，记录数为 2。
+## 7 分支管理与持续集成
 
-每项 JAR 验证均记录完整命令、标准输出、错误输出、实际与预期退出码，并绑定 JAR SHA256，原始记录存于 verification 目录。验证数据库单独创建，不修改用户业务数据。本次验证使用 Java 21；实验室机器与 Java 17 运行环境的验证尚待完成。
+初始实现作为基线提交，随后从 main 开展四项实际增量开发，各自在独立功能分支完成测试，通过 GitHub PR 合并，保留正常合并提交。
 
-## 7 版本管理与持续集成
+- PR #1：CSV 导出与文本安全转义。https://github.com/Kai-Junhan/spring-expense-tracker/pull/1
+- PR #2：包含边界的日期范围查询。https://github.com/Kai-Junhan/spring-expense-tracker/pull/2
+- PR #3：分类记录数与金额汇总。https://github.com/Kai-Junhan/spring-expense-tracker/pull/3
+- PR #4：月度预算比较及打包程序验证。https://github.com/Kai-Junhan/spring-expense-tracker/pull/4
 
-项目使用 Git 管理源码、构建配置、测试与文档。分支策略记录于 docs/BRANCHING.md，开发决策与验证进度记录于 docs/PROJECT_LOG.md。本地验证标签 v1.0.0-local 对应已通过构建与测试的应用版本。
+.github/workflows/ci.yml 在 push 和 pull_request 上执行干净构建、JUnit、JaCoCo 门禁、Checkstyle 和打包 CLI 场景，保存验证报告与可执行 JAR。合并前核对 PR 的实际提交及远程检查结果。项目记录始于 2026 年 11 月 29 日，记录本次实际开发过程，不作为此前各周的过程证据。
 
-持续集成配置位于 .github/workflows/ci.yml，针对 push 和 pull_request 事件执行构建、测试、覆盖率门禁与静态分析，并上传验证报告及可执行 JAR。当前已完成本地验证，GitHub 仓库发布、功能 PR 与远程流水线运行记录尚待补充。
+分支策略见 docs/BRANCHING.md，开发记录见 docs/PROJECT_LOG.md，验证结果见 docs/VERIFICATION.md。持续集成运行列表：https://github.com/Kai-Junhan/spring-expense-tracker/actions
 
 ## 8 工具链反思与局限
 
-本次工具链将金额边界、数据重开和命令退出码从手工判断变为可重复运行的检查。把测试、Checkstyle 和覆盖率门禁接入 build，使问题能够直接影响构建结果。测试通过数据库重开、金额汇总以及失败操作后的状态检查验证业务行为。
+将测试、静态分析与覆盖率要求接入 build 后，业务边界错误和规则违规能够直接使构建失败。打包程序的跨进程检查进一步验证依赖装配、实际命令行为与持久化重开，补充仅运行单元测试的局限。PR 保留各功能的变更边界与检查结果，使版本演进可追踪。
 
-Windows 中文路径下的 Gradle Worker 曾出现类加载异常。将 Gradle JVM 参数设置为 file.encoding=COMPAT，使参数文件编码与系统原生字符集一致后，原工作目录的完整构建及 19 个 JAR 场景均通过。受限执行环境中的数据库写入异常已通过正常权限下的运行验证排查。详细过程记录于 docs/VERIFICATION.md。
+Spring 上下文增加每次 CLI 启动的开销；H2 文件模式不适合多进程并发写入；全量读取不适合大量历史数据。后续改进可围绕 SQL 过滤、启动性能和持久预算设置展开。
 
-Spring 上下文带来启动开销；全量读取不适合大数据量；文件数据库不适合多进程并发写入。当前版本优先保证个人 CLI 的可解释性与可验证性。未来改进应来自真实使用及审查意见，通过独立 PR 完成。
+实验室机器的现场构建与十分钟演示尚待执行，Java 17 的远程检查不能替代实验室验收。演示提纲及复现命令已随仓库提供。
 
-## 9 项目版本与交付状态
+## 9 仓库与评估版本
 
-建议仓库名称：spring-expense-tracker。GitHub 仓库地址在远程仓库建立后补充。
+GitHub 仓库：https://github.com/Kai-Junhan/spring-expense-tracker
 
-应用版本：1.0.0。本地验证标签：v1.0.0-local。最终远程 Tag 或 Release 尚未发布。
+最终 Git 标签：v1.0.0
 
-已交付源码、Gradle Wrapper、依赖锁文件、可执行 JAR、Markdown 报告、PDF、测试及静态分析报告和演示提纲。尚待完成的提交项目包括远程仓库发布、至少四个功能 PR、远程 CI 运行记录、最终远程版本发布及实验室构建验证，详见 docs/SUBMISSION_CHECKLIST.md。
+Release：https://github.com/Kai-Junhan/spring-expense-tracker/releases/tag/v1.0.0
+
+版本 1.0.0 提供可执行 JAR、PDF 报告和包含源码及验证报告的交付包。最终评估以该标签对应的源码为准。本地基线标签 v1.0.0-local 仅保留早期验证位置。
 
 ## 10 AI 使用披露与参考资料
 
-本项目使用 OpenAI Codex 辅助编写初始代码、测试、构建配置及技术文档。文中测试与分析结果来自本地实际执行记录。
+本项目使用 OpenAI Codex 辅助实现代码、测试、构建配置和技术文档，测试结果来自实际执行记录。开发者负责审阅实现及现场讲解。
 
 - Software Development Tools Continuous Assessment Brief 2026–2027，课程作业说明。
-- Spring Boot 文档 https://docs.spring.io/spring-boot/4.0/
-- Gradle 9.2.1 用户手册 https://docs.gradle.org/9.2.1/userguide/userguide.html
-- picocli 手册 https://picocli.info/
-- H2 文档 https://h2database.com/html/main.html
-- JUnit 6 用户手册 https://docs.junit.org/6.0.1/user-guide/
-- JaCoCo 文档 https://www.jacoco.org/jacoco/trunk/doc/
-- Checkstyle 文档 https://checkstyle.org/
+- Spring Boot 文档：https://docs.spring.io/spring-boot/4.0/
+- Gradle 手册：https://docs.gradle.org/9.2.1/userguide/userguide.html
+- picocli 手册：https://picocli.info/
+- H2 文档：https://h2database.com/html/main.html
+- JUnit 手册：https://docs.junit.org/6.0.1/user-guide/
+- JaCoCo 文档：https://www.jacoco.org/jacoco/trunk/doc/
+- Checkstyle 文档：https://checkstyle.org/

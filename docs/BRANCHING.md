@@ -1,7 +1,12 @@
-# Branching model
+# 分支管理
 
-The main branch holds verified work. Start each new feature from main using feature/<purpose>, keep changes focused, run ./gradlew clean build, push the branch and open a GitHub pull request. Review the diff and check results before merging. Use normal merge commits to retain branch boundaries. Never rewrite published history.
+main 保存已验证版本。功能开发从最新 main 创建 feature/<purpose>，在分支内实现并测试；推送后提交 PR，检查差异及该提交的 CI 结果，全部通过后使用正常合并提交保留分支边界。已发布历史不重写。
 
-Planned pull requests: domain validation; durable storage; CLI and monthly summaries; tests and quality checks. These are a forward plan, not a claim that any PR has already occurred. The initial assisted implementation is recorded honestly as such; do not split finished work into retrospective feature commits to simulate development.
+本次四项功能均在初始基线发布之后实际开发，合并记录如下：
 
-Once a GitHub repository is available, do further changes in real feature branches and merge through PRs. At least four real feature PRs are required by the brief. Existing implementation alone does not satisfy that requirement.
+- feature/csv-export：PR #1，https://github.com/Kai-Junhan/spring-expense-tracker/pull/1
+- feature/date-range-filter：PR #2，https://github.com/Kai-Junhan/spring-expense-tracker/pull/2
+- feature/category-summary：PR #3，https://github.com/Kai-Junhan/spring-expense-tracker/pull/3
+- feature/monthly-budget：PR #4，https://github.com/Kai-Junhan/spring-expense-tracker/pull/4
+
+每项功能均经过本地 Gradle 构建及远程 Java 17 检查。功能 PR 采用个人开发流程，未设置或声称独立审查人审批。最终文档提交在 main 完成，质量检查通过后创建 v1.0.0 评估标签。

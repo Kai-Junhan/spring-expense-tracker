@@ -1,31 +1,24 @@
-# Project record
+# 项目记录
 
-## 2026-11-29
+## 2026-11-29：基线
 
-- Inputs: CA.docx and teacher submission message. Student clarified Spring is required instead of Kotlin; this report records that clarification but does not claim written teacher confirmation of Java or framework version.
-- Domain: expense tracking, selected because no assigned domain was provided.
-- Decisions: Java 17 target, Spring Boot application context, picocli commands, H2 file persistence, decimal money, Gradle Wrapper, JUnit, JaCoCo and Checkstyle.
-- Development uses AI assistance. No previous weeks, meetings, reviews or remote PRs have been fabricated. Student must review the code and be able to explain it in the live demonstration.
-- Remote repository and four PRs remain outstanding until actually created and verified.
+- 建立 Spring Boot 命令行记账项目，采用 Java 17 目标、picocli、H2 文件数据库与 BigDecimal。
+- 实现支出增删改查和月度统计，使用 HashMap 与 TreeMap 聚合数据。
+- 配置 Gradle Wrapper、依赖锁定、JUnit、JaCoCo 和 Checkstyle；初始 34 项测试及 19 个 JAR 场景通过。
+- 修复 Windows 中文路径下 Gradle 参数文件编码问题；完成本地干净克隆验证。
+- 发布仓库 https://github.com/Kai-Junhan/spring-expense-tracker，远程 Java 17 基线构建通过。
 
-- Results: workspace Wrapper build exit 0; 34/34 tests; 92.77% line and 96.30% branch coverage; Checkstyle 0; 19/19 packaged CLI scenarios. Windows encoding issue resolved with Gradle JVM file.encoding=COMPAT. Local clean-clone check also passed.
+## 2026-11-29：功能迭代
 
-## CSV export feature
+- PR #1 在 feature/csv-export 增加 CSV 导出、文本引号及公式前缀处理，增加 3 项测试，检查通过后合并。
+- PR #2 从合并后的 main 创建 feature/date-range-filter，增加包含边界和单端日期筛选，增加 4 项测试，检查通过后合并。
+- PR #3 从 main 创建 feature/category-summary，增加有序分类计数与金额合计，增加 5 项测试，检查通过后合并。
+- PR #4 从 main 创建 feature/monthly-budget，增加预算余额与状态，增加 5 项测试，将打包 CLI 场景接入远程流水线，检查通过后合并。
 
-- Published the initial repository to https://github.com/Kai-Junhan/spring-expense-tracker.
-- Started feature/csv-export from main. Added month/category filtered CSV output, quoting and spreadsheet formula escaping, with command and export-format tests. This is new development after the baseline publication.
+## 2026-11-29：交付验证
 
-## Date range filtering feature
-
-- CSV export merged through PR #1 after successful Java 17 push and PR builds.
-- Started feature/date-range-filter from the merged main branch. Added inclusive and open-ended date ranges to list/export, intersecting existing filters. Tests cover cross-month, exact-day, reversed and malformed ranges.
-
-## Category summary feature
-
-- Date range filtering merged through PR #2 after successful Java 17 push and PR builds.
-- Started feature/category-summary from main. Added sorted category counts and exact monetary totals across all history or one month, with normalized-name grouping, immutable results and empty-output tests.
-
-## Monthly budget check feature
-
-- Category summary merged through PR #3 after successful Java 17 push and PR builds.
-- Started feature/monthly-budget from merged main. Added read-only monthly budget comparisons, exact decimal remaining amounts and explicit status. Tests cover empty months, exact limits, overspending, cross-month exclusion and invalid arguments.
+- 最终本地构建通过：51 项测试，行覆盖率 209/221（94.57%），分支覆盖率 85/88（96.59%），Checkstyle 0 项问题。
+- 打包程序 41 项场景通过，原始输出绑定 JAR SHA256。
+- 汇总报告、演示提纲、远程 PR 和 CI 记录；版本名称 v1.0.0。
+- 开发过程使用 Codex 辅助，披露保留于 README 与报告。
+- 当前记录起于本次工作日期；实验室验收及现场演示待执行。

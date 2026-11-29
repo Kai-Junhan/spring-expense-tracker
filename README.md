@@ -1,10 +1,10 @@
 # Spring Expense Tracker
 
-个人作业：基于 Spring Boot 的分类记账命令行工具。单一币种 CNY，支持新增、替换修改、删除、按月和分类查询、月度分类与每日汇总。数据保存在本地 H2 文件数据库。没有 Web 服务，也不需要安装数据库服务器。
+个人作业：基于 Spring Boot 的分类记账命令行工具。单一币种 CNY，支持新增、替换修改、删除、组合查询、月度与分类汇总、CSV 导出和预算比较。数据保存在本地 H2 文件数据库。没有 Web 服务，也不需要安装数据库服务器。
 
 ## 环境和构建
 
-需要 JDK 17 或更高版本，首次构建需要网络。开发和验证使用 Java 21，以 Java 17 为编译目标。依赖版本通过显式版本、Spring BOM 和 gradle.lockfile 固定。
+需要 JDK 17 或更高版本，首次构建需要网络。本地开发使用 Java 21，编译目标为 Java 17，远程 CI 使用 Temurin Java 17 验证。依赖版本通过显式版本、Spring BOM 和 gradle.lockfile 固定。
 
 Windows PowerShell：
 
@@ -70,15 +70,25 @@ java -Dexpense.data-dir=/absolute/path/expense-data -jar build/libs/expense-trac
 
 Checkstyle 是可重复执行的静态分析；当前规则覆盖未使用/通配符导入、空语句、equals/hashCode、非法捕获、必要大括号等，没有 suppression。它不能证明不存在逻辑漏洞，业务正确性由测试及实际 JAR 验证支持。
 
-## 仓库和提交流程
+## 仓库和版本
 
-见 `docs/BRANCHING.md`、`docs/PROJECT_LOG.md` 和 `docs/SUBMISSION_CHECKLIST.md`。CI 配置位于 `.github/workflows/ci.yml`，只有推送到 GitHub 并实际运行后，才可以声称远程 CI 已通过。不能把本地构建通过写成 GitHub 流水线通过。
+仓库：https://github.com/Kai-Junhan/spring-expense-tracker
 
-报告源文件 `docs/REPORT.md`，对应 PDF 位于 `output/pdf/individual-report.pdf`。报告中的未完成事项必须在提交前实际补齐。
+评估标签：`v1.0.0`；发布附件：https://github.com/Kai-Junhan/spring-expense-tracker/releases/tag/v1.0.0
 
-## 工具链反思及 AI 使用披露
+四项功能通过 PR #1–#4 合并。GitHub Actions 从远程检出源码，在 Java 17 上运行构建、测试、覆盖率、静态分析及打包 CLI 场景。分支策略、过程记录及提交检查表位于 docs 目录。
 
-本次初始实现、测试、构建脚本和文档由 Codex 辅助生成并在本地验证。学生需要审阅、修改、理解实现及演示内容，提交时保留 AI 使用披露，不应声称完全独立手写。工具链使金额边界、日期解析及持久化重开成为自动检查，使规范错误和覆盖率不足能够直接使构建失败；这些自动结果不能替代真实 PR 和持续更新的过程记录。
+报告源文件 `docs/REPORT.md`；PDF 与可运行交付包见 Release。
+
+## 测试结果与工具链反思
+
+本地 JUnit 51 项通过；行覆盖率 209/221（94.57%），分支覆盖率 85/88（96.59%），Checkstyle 0 项问题；打包程序 41 个实际进程场景通过。
+
+测试、Checkstyle 和覆盖率门禁纳入 build，使金额边界、日期解析及持久化错误可以重复检查。打包程序检查补充依赖装配和跨进程重开验证，PR 记录各功能变更和远程运行结果。实验室构建验收及现场演示待执行。
+
+## AI 使用披露
+
+本项目使用 OpenAI Codex 辅助实现代码、测试、构建配置与文档。验证指标来自实际执行记录，开发者负责审阅和解释实现。
 
 ## 参考资料
 
