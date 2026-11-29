@@ -17,7 +17,7 @@ import picocli.CommandLine.Model.CommandSpec;
 @Command(name = "expense", mixinStandardHelpOptions = true, version = "expense 1.0.0",
         description = "Personal expense tracker (single currency: CNY).",
         subcommands = {ExpenseCommand.Add.class, ExpenseCommand.Update.class,
-                ExpenseCommand.Delete.class, ExpenseCommand.ListExpenses.class, ExpenseCommand.Summary.class, ExpenseCommand.Export.class})
+                ExpenseCommand.Delete.class, ExpenseCommand.ListExpenses.class, ExpenseCommand.Summary.class, ExpenseCommand.Export.class, ExpenseCommand.Categories.class})
 public final class ExpenseCommand implements Runnable {
     private final ExpenseService service;
     @Spec
@@ -135,6 +135,24 @@ public final class ExpenseCommand implements Runnable {
         public Integer call() {
             CsvExporter.write(parent.service.list(month, category, from, to), parent.spec.commandLine().getOut());
             return parent.spec.commandLine().getOut().checkError() ? 1 : 0;
+        }
+    }
+
+    @Command(name = "categories", mixinStandardHelpOptions = true, description = "List category counts and totals.")
+    static final class Categories implements Callable<Integer> {
+        @ParentCommand
+        private ExpenseCommand parent;
+        @Option(names = "--month", description = "Optional month: YYYY-MM")
+        private YearMonth month;
+        @Override
+        public Integer call() {
+            var categories = parent.service.categories(month);
+            var out = parent.spec.commandLine().getOut();
+            out.println("CATEGORY\tCOUNT\tTOTAL (CNY)");
+            categories.forEach((name, total) ->
+                    out.printf("%s\t%d\t%s%n", name, total.count(), total.total().toPlainString()));
+            out.println("CATEGORIES " + categories.size());
+            return 0;
         }
     }
 

@@ -60,6 +60,18 @@ public final class ExpenseService {
                 .toList();
     }
 
+    public NavigableMap<String, CategoryTotal> categories(YearMonth month) {
+        NavigableMap<String, CategoryTotal> totals = new TreeMap<>();
+        for (Expense expense : list(month, null)) {
+            CategoryTotal value = new CategoryTotal(1, expense.amount());
+            totals.merge(expense.category(), value, (left, right) ->
+                    new CategoryTotal(left.count() + right.count(), left.total().add(right.total())));
+        }
+        return Collections.unmodifiableNavigableMap(totals);
+    }
+
+    public record CategoryTotal(int count, BigDecimal total) { }
+
     public Summary summarize(YearMonth month) {
         if (month == null) {
             throw new IllegalArgumentException("Month is required");
