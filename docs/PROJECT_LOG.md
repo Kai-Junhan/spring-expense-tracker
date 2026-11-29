@@ -24,3 +24,8 @@
 
 - Date range filtering merged through PR #2 after successful Java 17 push and PR builds.
 - Started feature/category-summary from main. Added sorted category counts and exact monetary totals across all history or one month, with normalized-name grouping, immutable results and empty-output tests.
+
+## Monthly budget check feature
+
+- Category summary merged through PR #3 after successful Java 17 push and PR builds.
+- Started feature/monthly-budget from merged main. Added read-only monthly budget comparisons, exact decimal remaining amounts and explicit status. Tests cover empty months, exact limits, overspending, cross-month exclusion and invalid arguments.
