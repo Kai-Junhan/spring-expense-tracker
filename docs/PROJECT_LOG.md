@@ -19,3 +19,8 @@
 
 - CSV export merged through PR #1 after successful Java 17 push and PR builds.
 - Started feature/date-range-filter from the merged main branch. Added inclusive and open-ended date ranges to list/export, intersecting existing filters. Tests cover cross-month, exact-day, reversed and malformed ranges.
+
+## Category summary feature
+
+- Date range filtering merged through PR #2 after successful Java 17 push and PR builds.
+- Started feature/category-summary from main. Added sorted category counts and exact monetary totals across all history or one month, with normalized-name grouping, immutable results and empty-output tests.
