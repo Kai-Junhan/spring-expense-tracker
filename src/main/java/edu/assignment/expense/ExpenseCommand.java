@@ -17,7 +17,7 @@ import picocli.CommandLine.Model.CommandSpec;
 @Command(name = "expense", mixinStandardHelpOptions = true, version = "expense 1.0.0",
         description = "Personal expense tracker (single currency: CNY).",
         subcommands = {ExpenseCommand.Add.class, ExpenseCommand.Update.class,
-                ExpenseCommand.Delete.class, ExpenseCommand.ListExpenses.class, ExpenseCommand.Summary.class, ExpenseCommand.Export.class, ExpenseCommand.Categories.class})
+                ExpenseCommand.Delete.class, ExpenseCommand.ListExpenses.class, ExpenseCommand.Summary.class, ExpenseCommand.Export.class, ExpenseCommand.Categories.class, ExpenseCommand.Budget.class})
 public final class ExpenseCommand implements Runnable {
     private final ExpenseService service;
     @Spec
@@ -175,4 +175,23 @@ public final class ExpenseCommand implements Runnable {
             return 0;
         }
     }
+    @Command(name = "budget", mixinStandardHelpOptions = true, description = "Compare monthly expenses with a supplied budget.")
+    static final class Budget implements Callable<Integer> {
+        @ParentCommand
+        private ExpenseCommand parent;
+        @Option(names = "--month", required = true, description = "Month: YYYY-MM")
+        private YearMonth month;
+        @Option(names = "--limit", required = true, description = "Positive budget amount in CNY")
+        private BigDecimal limit;
+        @Override
+        public Integer call() {
+            var result = parent.service.budget(month, limit);
+            var out = parent.spec.commandLine().getOut();
+            out.printf("MONTH %s | BUDGET %s | SPENT %s | REMAINING %s CNY%n", month,
+                    result.limit().toPlainString(), result.spent().toPlainString(), result.remaining().toPlainString());
+            out.println("STATUS " + result.status());
+            return 0;
+        }
+    }
+
 }

@@ -1,6 +1,7 @@
 package edu.assignment.expense;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Collections;
@@ -71,6 +72,26 @@ public final class ExpenseService {
     }
 
     public record CategoryTotal(int count, BigDecimal total) { }
+
+    public BudgetResult budget(YearMonth month, BigDecimal limit) {
+        if (limit == null) {
+            throw new IllegalArgumentException("Budget limit is required");
+        }
+        try {
+            limit = limit.setScale(2, RoundingMode.UNNECESSARY);
+        } catch (ArithmeticException exception) {
+            throw new IllegalArgumentException("Budget limit must have at most two decimal places", exception);
+        }
+        if (limit.signum() <= 0 || limit.compareTo(new BigDecimal("9999999999.99")) > 0) {
+            throw new IllegalArgumentException("Budget limit must be between 0.01 and 9999999999.99");
+        }
+        BigDecimal spent = summarize(month).total();
+        BigDecimal remaining = limit.subtract(spent);
+        String status = remaining.signum() > 0 ? "WITHIN" : remaining.signum() == 0 ? "AT_LIMIT" : "OVER";
+        return new BudgetResult(limit, spent, remaining, status);
+    }
+
+    public record BudgetResult(BigDecimal limit, BigDecimal spent, BigDecimal remaining, String status) { }
 
     public Summary summarize(YearMonth month) {
         if (month == null) {
