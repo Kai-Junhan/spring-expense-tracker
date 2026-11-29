@@ -41,6 +41,13 @@ public final class ExpenseService {
     }
 
     public List<Expense> list(YearMonth month, String category) {
+        return list(month, category, null, null);
+    }
+
+    public List<Expense> list(YearMonth month, String category, LocalDate from, LocalDate to) {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new IllegalArgumentException("Start date must not be after end date");
+        }
         String normalized = category == null ? null : category.strip().toLowerCase(Locale.ROOT);
         if (normalized != null && normalized.isEmpty()) {
             throw new IllegalArgumentException("Category filter must not be blank");
@@ -48,6 +55,8 @@ public final class ExpenseService {
         return repository.findAll().stream()
                 .filter(expense -> month == null || YearMonth.from(expense.date()).equals(month))
                 .filter(expense -> normalized == null || expense.category().equals(normalized))
+                .filter(expense -> from == null || !expense.date().isBefore(from))
+                .filter(expense -> to == null || !expense.date().isAfter(to))
                 .toList();
     }
 

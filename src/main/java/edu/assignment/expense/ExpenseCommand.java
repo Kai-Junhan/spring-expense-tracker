@@ -103,11 +103,15 @@ public final class ExpenseCommand implements Runnable {
         private YearMonth month;
         @Option(names = "--category")
         private String category;
+        @Option(names = "--from", description = "Inclusive start date: YYYY-MM-DD")
+        private LocalDate from;
+        @Option(names = "--to", description = "Inclusive end date: YYYY-MM-DD")
+        private LocalDate to;
         @Override
         public Integer call() {
             var out = parent.spec.commandLine().getOut();
             out.println("ID\tDATE\tCATEGORY\tAMOUNT (CNY)\tNOTE");
-            for (Expense expense : parent.service.list(month, category)) {
+            for (Expense expense : parent.service.list(month, category, from, to)) {
                 out.printf("%d\t%s\t%s\t%s\t%s%n", expense.id(), expense.date(),
                         expense.category(), expense.amount().toPlainString(), expense.note());
             }
@@ -123,9 +127,13 @@ public final class ExpenseCommand implements Runnable {
         private YearMonth month;
         @Option(names = "--category")
         private String category;
+        @Option(names = "--from", description = "Inclusive start date: YYYY-MM-DD")
+        private LocalDate from;
+        @Option(names = "--to", description = "Inclusive end date: YYYY-MM-DD")
+        private LocalDate to;
         @Override
         public Integer call() {
-            CsvExporter.write(parent.service.list(month, category), parent.spec.commandLine().getOut());
+            CsvExporter.write(parent.service.list(month, category, from, to), parent.spec.commandLine().getOut());
             return parent.spec.commandLine().getOut().checkError() ? 1 : 0;
         }
     }
