@@ -39,3 +39,7 @@ PR：/pull/1、/pull/2、/pull/3、/pull/4，分别对应 CSV、日期范围、�
 Windows 中文路径曾引起 Gradle Worker 类加载错误，设置 Gradle JVM 编码为 COMPAT 后原路径构建通过。受限沙箱曾报告 H2 只读，获准使用正常文件权限执行后验证成功，无数据库完整性绕过修改。
 
 实验室机器现场构建和现场演示尚未执行；当前远程 Java 17 结果不能代替现场验收。没有此前周记录。
+
+## English report revision
+
+Assessment release v1.0.1 updates the English report and delivery documentation. Application source and the verified 1.0.0 JAR are unchanged. The PDF is rendered and checked separately; the new source revision is checked by the same Java 17 workflow.

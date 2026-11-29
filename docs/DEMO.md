@@ -6,7 +6,7 @@
 
 ## 1–3 分钟：现场构建
 
-从 v1.0.0 检出运行 gradlew.bat clean build（Linux 使用 bash ./gradlew clean build），展示测试、JaCoCo 和 Checkstyle HTML 结果，解释覆盖率门禁与依赖锁定。可提前缓存依赖，现场仍实际执行。
+从 v1.0.1 检出运行 gradlew.bat clean build（Linux 使用 bash ./gradlew clean build），展示测试、JaCoCo 和 Checkstyle HTML 结果，解释覆盖率门禁与依赖锁定。可提前缓存依赖，现场仍实际执行。
 
 ## 3–6 分钟：功能与持久化
 
@@ -20,4 +20,4 @@
 
 ## 8–10 分钟：Git 流程与反思
 
-打开 PR #1–#4，展示功能差异、合并记录及 Java 17 远程检查；展示 v1.0.0 Release 与附件。说明全量读取、Spring 启动开销和单用户文件数据库的局限，回答工具选择及异常处理问题。
+打开 PR #1–#4，展示功能差异、合并记录及 Java 17 远程检查；展示 v1.0.1 Release 与附件。说明全量读取、Spring 启动开销和单用户文件数据库的局限，回答工具选择及异常处理问题。

@@ -22,3 +22,9 @@
 - 汇总报告、演示提纲、远程 PR 和 CI 记录；版本名称 v1.0.0。
 - 开发过程使用 Codex 辅助，披露保留于 README 与报告。
 - 当前记录起于本次工作日期；实验室验收及现场演示待执行。
+
+## 2026-11-29: English report revision
+
+- Prepared docs/REPORT.md as the formal English submission; retained the previous Chinese report as docs/REPORT.zh-CN.md.
+- Updated PDF typography for English text and preserved the original student name and class.
+- Assessment release v1.0.1 records this documentation revision. Application code and the verified 1.0.0 binary are unchanged.

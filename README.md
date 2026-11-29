@@ -74,11 +74,11 @@ Checkstyle 是可重复执行的静态分析；当前规则覆盖未使用/通�
 
 仓库：https://github.com/Kai-Junhan/spring-expense-tracker
 
-评估标签：`v1.0.0`；发布附件：https://github.com/Kai-Junhan/spring-expense-tracker/releases/tag/v1.0.0
+评估标签：`v1.0.1`；发布附件：https://github.com/Kai-Junhan/spring-expense-tracker/releases/tag/v1.0.1
 
 四项功能通过 PR #1–#4 合并。GitHub Actions 从远程检出源码，在 Java 17 上运行构建、测试、覆盖率、静态分析及打包 CLI 场景。分支策略、过程记录及提交检查表位于 docs 目录。
 
-报告源文件 `docs/REPORT.md`；PDF 与可运行交付包见 Release。
+正式英文报告源文件 `docs/REPORT.md`；中文参考版 `docs/REPORT.zh-CN.md`。PDF 与可运行交付包见 Release。文档修订版本为 v1.0.1，应用 JAR 版本仍为 1.0.0。
 
 ## 测试结果与工具链反思
 

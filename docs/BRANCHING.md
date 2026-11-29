@@ -10,3 +10,5 @@ main 保存已验证版本。功能开发从最新 main 创建 feature/<purpose>
 - feature/monthly-budget：PR #4，https://github.com/Kai-Junhan/spring-expense-tracker/pull/4
 
 每项功能均经过本地 Gradle 构建及远程 Java 17 检查。功能 PR 采用个人开发流程，未设置或声称独立审查人审批。最终文档提交在 main 完成，质量检查通过后创建 v1.0.0 评估标签。
+
+英文报告修订保存在新的评估标签 v1.0.1，保留原 v1.0.0 标签与发布记录。
