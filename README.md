@@ -89,3 +89,7 @@ Checkstyle 是可重复执行的静态分析；当前规则覆盖未使用/通�
 - JUnit 6 用户手册：https://docs.junit.org/6.0.1/user-guide/
 - JaCoCo 文档：https://www.jacoco.org/jacoco/trunk/doc/
 - Checkstyle 文档：https://checkstyle.org/
+
+## CSV 导出
+
+`export --month 2026-11 --category food` 输出含表头的 CSV，可使用终端重定向保存。月份与分类均可省略。文本字段按 CSV 规则处理逗号和双引号；以 =、+、-、@ 开头的文本增加单引号前缀，避免在电子表格中解释为公式。该导出面向人工查看，不提供无损回导功能。

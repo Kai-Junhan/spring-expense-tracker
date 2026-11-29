@@ -17,7 +17,7 @@ import picocli.CommandLine.Model.CommandSpec;
 @Command(name = "expense", mixinStandardHelpOptions = true, version = "expense 1.0.0",
         description = "Personal expense tracker (single currency: CNY).",
         subcommands = {ExpenseCommand.Add.class, ExpenseCommand.Update.class,
-                ExpenseCommand.Delete.class, ExpenseCommand.ListExpenses.class, ExpenseCommand.Summary.class})
+                ExpenseCommand.Delete.class, ExpenseCommand.ListExpenses.class, ExpenseCommand.Summary.class, ExpenseCommand.Export.class})
 public final class ExpenseCommand implements Runnable {
     private final ExpenseService service;
     @Spec
@@ -112,6 +112,21 @@ public final class ExpenseCommand implements Runnable {
                         expense.category(), expense.amount().toPlainString(), expense.note());
             }
             return 0;
+        }
+    }
+
+    @Command(name = "export", mixinStandardHelpOptions = true, description = "Export CSV to standard output.")
+    static final class Export implements Callable<Integer> {
+        @ParentCommand
+        private ExpenseCommand parent;
+        @Option(names = "--month", description = "Month: YYYY-MM")
+        private YearMonth month;
+        @Option(names = "--category")
+        private String category;
+        @Override
+        public Integer call() {
+            CsvExporter.write(parent.service.list(month, category), parent.spec.commandLine().getOut());
+            return parent.spec.commandLine().getOut().checkError() ? 1 : 0;
         }
     }
 
