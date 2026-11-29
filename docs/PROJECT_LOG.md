@@ -14,3 +14,8 @@
 
 - Published the initial repository to https://github.com/Kai-Junhan/spring-expense-tracker.
 - Started feature/csv-export from main. Added month/category filtered CSV output, quoting and spreadsheet formula escaping, with command and export-format tests. This is new development after the baseline publication.
+
+## Date range filtering feature
+
+- CSV export merged through PR #1 after successful Java 17 push and PR builds.
+- Started feature/date-range-filter from the merged main branch. Added inclusive and open-ended date ranges to list/export, intersecting existing filters. Tests cover cross-month, exact-day, reversed and malformed ranges.
