@@ -9,3 +9,8 @@
 - Remote repository and four PRs remain outstanding until actually created and verified.
 
 - Results: workspace Wrapper build exit 0; 34/34 tests; 92.77% line and 96.30% branch coverage; Checkstyle 0; 19/19 packaged CLI scenarios. Windows encoding issue resolved with Gradle JVM file.encoding=COMPAT. Local clean-clone check also passed.
+
+## CSV export feature
+
+- Published the initial repository to https://github.com/Kai-Junhan/spring-expense-tracker.
+- Started feature/csv-export from main. Added month/category filtered CSV output, quoting and spreadsheet formula escaping, with command and export-format tests. This is new development after the baseline publication.
