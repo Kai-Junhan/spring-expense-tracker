@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 ROOT = Path(__file__).resolve().parents[1]
-JAR = ROOT / "build/libs/expense-tracker-1.0.0.jar"
+JAR = ROOT / "build/libs/expense-tracker-1.1.0.jar"
 EVIDENCE = ROOT / "verification"
 EVIDENCE.mkdir(exist_ok=True)
 DATA = Path(tempfile.mkdtemp(prefix="cli-", dir=EVIDENCE)).resolve()
@@ -24,7 +24,7 @@ def run(args, expected, contains=None):
     return result.stdout
 
 run(["--help"], 0, "summary")
-run(["--version"], 0, "1.0.0")
+run(["--version"], 0, "expense 1.1.0")
 run(["add", "--date", "2026-11-29", "--category", "Food", "--amount", "0.10", "--note", "lunch"], 0, "#1")
 run(["add", "--date", "2026-11-01", "--category", "food", "--amount", "0.20"], 0, "#2")
 run(["add", "--date", "2026-11-29", "--category", "travel", "--amount", "3.00"], 0, "#3")

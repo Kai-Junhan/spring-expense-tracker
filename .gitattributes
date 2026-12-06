@@ -1,7 +1,7 @@
 * text=auto
 gradlew text eol=lf
 *.bat text eol=crlf
-*.java text eol=lf
+*.kt text eol=lf
 *.md text eol=lf
 *.pdf binary
 *.jar binary
