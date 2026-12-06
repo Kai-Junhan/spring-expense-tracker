@@ -26,6 +26,8 @@ styles = {
     3: ParagraphStyle("subsection", parent=body, fontSize=11, leading=18, spaceBefore=9, keepWithNext=True),
 }
 code_style = ParagraphStyle("code", parent=body, fontSize=8, leading=12, backColor=colors.HexColor("#F1F5F7"), borderPadding=7)
+source_text = source.read_text(encoding="utf-8")
+report_date = re.search(r"^Report date: (.*?) \|", source_text, re.MULTILINE).group(1)
 story = []
 paragraph = []
 def formatted(text):
@@ -40,7 +42,7 @@ def flush():
         story.append(Paragraph(text, body))
         paragraph.clear()
 code = None
-for line in source.read_text(encoding="utf-8").splitlines():
+for line in source_text.splitlines():
     if line.startswith("```"):
         flush()
         if code is None:
@@ -72,7 +74,7 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("Report", 8)
     canvas.setFillColor(colors.HexColor("#607D8B"))
-    canvas.drawString(46, 28, "Software Development Tools | Individual Assignment | 2026-11-29")
+    canvas.drawString(46, 28, f"Software Development Tools | Individual Assignment | {report_date}")
     canvas.drawRightString(A4[0]-46, 28, str(doc.page))
     canvas.restoreState()
 doc = SimpleDocTemplate(str(target), pagesize=A4, rightMargin=46, leftMargin=46, topMargin=44, bottomMargin=48,

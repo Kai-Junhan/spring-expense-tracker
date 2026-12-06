@@ -28,3 +28,10 @@
 - Prepared docs/REPORT.md as the formal English submission; retained the previous Chinese report as docs/REPORT.zh-CN.md.
 - Updated PDF typography for English text and preserved the original student name and class.
 - Assessment release v1.0.1 records this documentation revision. Application code and the verified 1.0.0 binary are unchanged.
+
+## 2026-12-06：Kotlin 迁移
+
+- 对照个人作业要求检查 v1.0.1，确认其实现是 Java；保留原发布作为迁移前基线。
+- 使用 feature/kotlin-migration 迁移应用及测试，保留 Spring Boot、picocli、H2 版本及表结构；使用 Kotlin 数据类、空安全类型、枚举和 use 管理数据和资源。
+- 选用与 Spring Boot 4.0.0 依赖平台一致的 Kotlin 2.2.21，保持 JVM 17，以 ktlint 和编译器警告门禁取代 Checkstyle。
+- 增加旧版数据库兼容性检查，比较两个可执行 JAR 的读写和查询行为。实测结果见 docs/VERIFICATION.md。
